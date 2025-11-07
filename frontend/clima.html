@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FuelManager Pro - Clima & Viagem</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <div class="dashboard-container">
+      <!-- HEADER -->
+      <header class="dashboard-header">
+        <div class="header-content">
+          <h1>FuelManager Pro</h1>
+          <button onclick="sair()" class="btn-logout">Sair</button>
+        </div>
+      </header>
+
+      <!-- MENU NAVEGAÇÃO -->
+      <nav class="dashboard-nav">
+        <a href="dashboard.html" class="nav-link">Dashboard</a>
+        <a href="abastecimento.html" class="nav-link"
+          >Registrar Abastecimento</a
+        >
+        <a href="meus-abastecimentos.html" class="nav-link"
+          >Meus Abastecimentos</a
+        >
+        <a href="estatisticas.html" class="nav-link">Estatísticas</a>
+        <a href="clima.html" class="nav-link active">Clima & Viagem</a>
+      </nav>
+
+      <!-- CONTEÚDO PRINCIPAL -->
+      <main class="dashboard-main">
+        <div class="dashboard-content">
+          <h2>Clima & Viagem</h2>
+
+          <!-- SEÇÃO 1: CLIMA DA CIDADE DO USUÁRIO -->
+          <div class="secao-clima">
+            <h3>1. Clima da Sua Cidade</h3>
+            <button onclick="carregarClimaUsuario()" class="btn-primary">
+              Carregar Clima
+            </button>
+            <div
+              id="climaUsuarioDiv"
+              style="
+                display: none;
+                margin-top: 15px;
+                padding: 15px;
+                background-color: #e3f2fd;
+                border-radius: 5px;
+              "
+            >
+              <p>
+                <strong>Cidade:</strong> <span id="cidadeClimaUsuario"></span>
+              </p>
+              <p>
+                <strong>Estado:</strong> <span id="estadoClimaUsuario"></span>
+              </p>
+              <p>
+                <strong>Temperatura Mín:</strong>
+                <span id="tempMinUsuario"></span>°C
+              </p>
+              <p>
+                <strong>Temperatura Máx:</strong>
+                <span id="tempMaxUsuario"></span>°C
+              </p>
+              <p>
+                <strong>Condição:</strong> <span id="condicaoUsuario"></span>
+              </p>
+            </div>
+            <div id="loadingUsuario" style="display: none">Carregando...</div>
+            <div
+              id="erroUsuario"
+              class="error-message"
+              style="display: none"
+            ></div>
+          </div>
+
+          <!-- SEÇÃO 2: BUSCAR OUTRA CIDADE -->
+          <div class="secao-clima">
+            <h3>2. Buscar Outra Cidade</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label for="nomeCidade">Nome da Cidade:</label>
+                <input
+                  type="text"
+                  id="nomeCidade"
+                  placeholder="Ex: São Paulo"
+                />
+              </div>
+              <button onclick="buscarCidade()" class="btn-primary">
+                Buscar
+              </button>
+            </div>
+            <div
+              id="climaCidadeDiv"
+              style="
+                display: none;
+                margin-top: 15px;
+                padding: 15px;
+                background-color: #f3e5f5;
+                border-radius: 5px;
+              "
+            >
+              <p>
+                <strong>Cidade:</strong> <span id="cidadeClimaBuscada"></span>
+              </p>
+              <p>
+                <strong>Estado:</strong> <span id="estadoClimaBuscada"></span>
+              </p>
+              <p>
+                <strong>Temperatura Mín:</strong>
+                <span id="tempMinBuscada"></span>°C
+              </p>
+              <p>
+                <strong>Temperatura Máx:</strong>
+                <span id="tempMaxBuscada"></span>°C
+              </p>
+              <p>
+                <strong>Condição:</strong> <span id="condicaoBuscada"></span>
+              </p>
+            </div>
+            <div id="loadingBuscada" style="display: none">Carregando...</div>
+            <div
+              id="erroBuscada"
+              class="error-message"
+              style="display: none"
+            ></div>
+          </div>
+
+          <!-- SEÇÃO 3: CALCULADORA DE VIAGEM -->
+          <div class="secao-clima">
+            <h3>3. Calculadora de Viagem</h3>
+            <form id="calculadoraForm">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="distancia">Distância (km):</label>
+                  <input
+                    type="number"
+                    id="distancia"
+                    min="0.1"
+                    step="0.1"
+                    required
+                  />
+                </div>
+
+                <div class="form-group">
+                  <label for="consumoMedioCalc"
+                    >Consumo Médio (km/l, pré-preenchido):</label
+                  >
+                  <input
+                    type="number"
+                    id="consumoMedioCalc"
+                    min="0.1"
+                    step="0.1"
+                    required
+                  />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="precoCombus">Preço do Combustível (R$/l):</label>
+                  <input
+                    type="number"
+                    id="precoCombus"
+                    min="0.01"
+                    step="0.01"
+                    required
+                  />
+                </div>
+              </div>
+
+              <button type="submit" class="btn-primary">Calcular</button>
+            </form>
+
+            <div
+              id="resultadoCalcDiv"
+              style="
+                display: none;
+                margin-top: 15px;
+                padding: 15px;
+                background-color: #fff3e0;
+                border-radius: 5px;
+              "
+            >
+              <p>
+                <strong>Litros Necessários:</strong>
+                <span id="litrosNecessarios"></span> L
+              </p>
+              <p>
+                <strong>Custo (sem margem):</strong> R$
+                <span id="custoSemMargem"></span>
+              </p>
+              <p>
+                <strong>Custo (com margem 15%):</strong> R$
+                <span id="custoComMargem"></span>
+              </p>
+            </div>
+            <div
+              id="erroCalc"
+              class="error-message"
+              style="display: none"
+            ></div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+      // Verificar autenticação
+      const usuario = verificarAutenticacao();
+
+      // Pré-preencher consumo médio
+      function preencherConsumoMedio() {
+        const abastecimentos = obterAbastecimentos();
+        const abastComConsumo = abastecimentos.filter(
+          (a) => a.consumoMedio && a.tanqueCheio
+        );
+        if (abastComConsumo.length > 0) {
+          const consumoMedio =
+            abastComConsumo.reduce((sum, a) => sum + a.consumoMedio, 0) /
+            abastComConsumo.length;
+          document.getElementById("consumoMedioCalc").value =
+            consumoMedio.toFixed(2);
+        }
+      }
+
+      preencherConsumoMedio();
+
+      // SEÇÃO 1: Carregar clima do usuário
+      async function carregarClimaUsuario() {
+        const loadingDiv = document.getElementById("loadingUsuario");
+        const climaDiv = document.getElementById("climaUsuarioDiv");
+        const erroDiv = document.getElementById("erroUsuario");
+
+        loadingDiv.style.display = "block";
+        climaDiv.style.display = "none";
+        erroDiv.style.display = "none";
+
+        try {
+          // Extrair cidade do endereço do usuário
+          const endereco = usuario.endereco;
+          const partes = endereco.split(",");
+          const cidade = partes[partes.length - 2].trim();
+
+          const response = await fetch(
+            `http://localhost:3000/api/clima/${cidade}`
+          );
+          const dados = await response.json();
+
+          if (!response.ok) {
+            erroDiv.textContent = dados.erro || "Erro ao buscar clima";
+            erroDiv.style.display = "block";
+            return;
+          }
+
+          document.getElementById("cidadeClimaUsuario").textContent =
+            dados.cidade;
+          document.getElementById("estadoClimaUsuario").textContent =
+            dados.estado;
+          document.getElementById("tempMinUsuario").textContent =
+            dados.temperatura_min;
+          document.getElementById("tempMaxUsuario").textContent =
+            dados.temperatura_max;
+          document.getElementById("condicaoUsuario").textContent =
+            dados.condicao;
+          climaDiv.style.display = "block";
+        } catch (error) {
+          erroDiv.textContent = "Erro ao conectar ao servidor";
+          erroDiv.style.display = "block";
+        } finally {
+          loadingDiv.style.display = "none";
+        }
+      }
+
+      // SEÇÃO 2: Buscar outra cidade
+      async function buscarCidade() {
+        const nomeCidade = document.getElementById("nomeCidade").value;
+        const loadingDiv = document.getElementById("loadingBuscada");
+        const climaDiv = document.getElementById("climaCidadeDiv");
+        const erroDiv = document.getElementById("erroBuscada");
+
+        if (!nomeCidade) {
+          erroDiv.textContent = "Digite o nome da cidade";
+          erroDiv.style.display = "block";
+          return;
+        }
+
+        loadingDiv.style.display = "block";
+        climaDiv.style.display = "none";
+        erroDiv.style.display = "none";
+
+        try {
+          const response = await fetch(
+            `http://localhost:3000/api/clima/${nomeCidade}`
+          );
+          const dados = await response.json();
+
+          if (!response.ok) {
+            erroDiv.textContent = dados.erro || "Erro ao buscar clima";
+            erroDiv.style.display = "block";
+            return;
+          }
+
+          document.getElementById("cidadeClimaBuscada").textContent =
+            dados.cidade;
+          document.getElementById("estadoClimaBuscada").textContent =
+            dados.estado;
+          document.getElementById("tempMinBuscada").textContent =
+            dados.temperatura_min;
+          document.getElementById("tempMaxBuscada").textContent =
+            dados.temperatura_max;
+          document.getElementById("condicaoBuscada").textContent =
+            dados.condicao;
+          climaDiv.style.display = "block";
+        } catch (error) {
+          erroDiv.textContent = "Erro ao conectar ao servidor";
+          erroDiv.style.display = "block";
+        } finally {
+          loadingDiv.style.display = "none";
+        }
+      }
+
+      // SEÇÃO 3: Calculadora de viagem
+      document
+        .getElementById("calculadoraForm")
+        .addEventListener("submit", (e) => {
+          e.preventDefault();
+
+          const distancia = parseFloat(
+            document.getElementById("distancia").value
+          );
+          const consumoMedio = parseFloat(
+            document.getElementById("consumoMedioCalc").value
+          );
+          const precoCombus = parseFloat(
+            document.getElementById("precoCombus").value
+          );
+          const erroDiv = document.getElementById("erroCalc");
+          const resultadoDiv = document.getElementById("resultadoCalcDiv");
+
+          erroDiv.style.display = "none";
+
+          if (consumoMedio <= 0) {
+            erroDiv.textContent = "Consumo médio deve ser maior que 0";
+            erroDiv.style.display = "block";
+            return;
+          }
+
+          const litrosNecessarios = distancia / consumoMedio;
+          const custoSemMargem = litrosNecessarios * precoCombus;
+          const custoComMargem = custoSemMargem * 1.15;
+
+          document.getElementById("litrosNecessarios").textContent =
+            litrosNecessarios.toFixed(2).replace(".", ",");
+          document.getElementById("custoSemMargem").textContent = custoSemMargem
+            .toFixed(2)
+            .replace(".", ",");
+          document.getElementById("custoComMargem").textContent = custoComMargem
+            .toFixed(2)
+            .replace(".", ",");
+          resultadoDiv.style.display = "block";
+        });
+    </script>
+  </body>
+</html>

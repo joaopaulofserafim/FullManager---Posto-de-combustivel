@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FuelManager Pro - Estatísticas</title>
+   <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="dashboard-container">
+    <!-- HEADER -->
+    <header class="dashboard-header">
+      <div class="header-content">
+        <h1>FuelManager Pro</h1>
+        <button onclick="sair()" class="btn-logout">Sair</button>
+      </div>
+    </header>
+
+    <!-- MENU NAVEGAÇÃO -->
+    <nav class="dashboard-nav">
+      <a href="dashboard.html" class="nav-link">Dashboard</a>
+      <a href="abastecimento.html" class="nav-link">Registrar Abastecimento</a>
+      <a href="meus-abastecimentos.html" class="nav-link">Meus Abastecimentos</a>
+      <a href="estatisticas.html" class="nav-link active">Estatísticas</a>
+      <a href="clima.html" class="nav-link">Clima & Viagem</a>
+    </nav>
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main class="dashboard-main">
+      <div class="dashboard-content">
+        <h2>Estatísticas</h2>
+
+        <button onclick="atualizarDados()" class="btn-primary">Atualizar Dados</button>
+        <div id="loadingDiv" style="display: none; text-align: center; margin: 20px 0;">
+          <p>Carregando...</p>
+        </div>
+
+        <!-- SEÇÃO 1: ANÁLISE DE CONSUMO -->
+        <div class="secao-estatisticas">
+          <h3>1. Análise de Consumo</h3>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <p>Consumo Médio Geral</p>
+              <p class="stat-value" id="consumoMedioGeral">0 km/l</p>
+            </div>
+            <div class="stat-item">
+              <p>Tendência</p>
+              <p class="stat-value" id="tendenciaConsumo">-</p>
+            </div>
+            <div class="stat-item">
+              <p>KM Percorridos</p>
+              <p class="stat-value" id="kmPercorridos">0 km</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEÇÃO 2: PREFERÊNCIAS -->
+        <div class="secao-estatisticas">
+          <h3>2. Preferências</h3>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <p>Combustível Favorito</p>
+              <p class="stat-value" id="combustivelFavorito">-</p>
+            </div>
+            <div class="stat-item">
+              <p>Posto Preferido</p>
+              <p class="stat-value" id="postoPreferido">-</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEÇÃO 3: ANÁLISE FINANCEIRA -->
+        <div class="secao-estatisticas">
+          <h3>3. Análise Financeira</h3>
+          <div class="stats-grid">
+            <div class="stat-item">
+              <p>Gasto Médio Mensal</p>
+              <p class="stat-value" id="gastoMedioMensal">R$ 0,00</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- SEÇÃO 4: ALERTAS -->
+        <div class="secao-estatisticas">
+          <h3>4. Alertas</h3>
+          <div id="alertasContainer">
+            <p id="nenhumAlerta">Nenhum alerta</p>
+            <div id="alertasList"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="auth.js"></script>
+  <script>
+    // Verificar autenticação
+    verificarAutenticacao();
+
+    async function atualizarDados() {
+      const loadingDiv = document.getElementById('loadingDiv');
+      loadingDiv.style.display = 'block';
+
+      const abastecimentos = obterAbastecimentos();
+
+      try {
+        const response = await fetch('http://localhost:3000/api/analise/consumo', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ abastecimentos })
+        });
+
+        const dados = await response.json();
+
+        // Seção 1: Análise de Consumo
+        document.getElementById('consumoMedioGeral').textContent = `${dados.consumoMedioGeral.toFixed(2).replace('.', ',')} km/l`;
+        
+        const iconoTendencia = dados.tendenciaConsumo === 'melhorando' ? '📈' : 
+                               dados.tendenciaConsumo === 'piorando' ? '📉' : '➡️';
+        document.getElementById('tendenciaConsumo').textContent = `${iconoTendencia} ${dados.tendenciaConsumo}`;
+        
+        document.getElementById('kmPercorridos').textContent = `${dados.kmTotalPercorridos} km`;
+
+        // Seção 2: Preferências
+        document.getElementById('combustivelFavorito').textContent = dados.combustivelMaisUsado || '-';
+        document.getElementById('postoPreferido').textContent = dados.postoMaisFrequentado || '-';
+
+        // Seção 3: Análise Financeira
+        document.getElementById('gastoMedioMensal').textContent = `R$ ${dados.gastoMedioPorMes.toFixed(2).replace('.', ',')}`;
+
+        // Seção 4: Alertas
+        const nenhumAlerta = document.getElementById('nenhumAlerta');
+        const alertasList = document.getElementById('alertasList');
+
+        if (dados.alertas.length === 0) {
+          nenhumAlerta.style.display = 'block';
+          alertasList.innerHTML = '';
+        } else {
+          nenhumAlerta.style.display = 'none';
+          alertasList.innerHTML = dados.alertas.map(alerta => `
+            <div class="alerta-item">
+              <p>⚠️ ${alerta}</p>
+            </div>
+          `).join('');
+        }
+      } catch (error) {
+        console.error('Erro ao atualizar dados:', error);
+        alert('Erro ao atualizar estatísticas');
+      } finally {
+        loadingDiv.style.display = 'none';
+      }
+    }
+
+    // Atualizar ao carregar
+    atualizarDados();
+  </script>
+</body>
+</html>

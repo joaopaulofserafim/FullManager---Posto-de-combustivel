@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FuelManager Pro - Cadastro</title>
+    <link rel="stylesheet" href="/css/styles.css" />
+  </head>
+  <body>
+    <div class="login-container">
+      <div class="login-card">
+        <h1>Criar Conta</h1>
+        <p class="subtitle">FuelManager Pro</p>
+
+        <form id="cadastroForm">
+          <div class="form-group">
+            <label for="nome">Nome Completo:</label>
+            <input type="text" id="nome" name="nome" minlength="3" required />
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required />
+          </div>
+
+          <div class="form-group">
+            <label for="cep">CEP (8 dígitos):</label>
+            <input
+              type="text"
+              id="cep"
+              name="cep"
+              placeholder="00000000"
+              maxlength="8"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="endereco">Endereço (preenchido automaticamente):</label>
+            <input type="text" id="endereco" name="endereco" readonly />
+          </div>
+
+          <div class="form-group">
+            <label for="senha">Senha (mínimo 6 caracteres):</label>
+            <input
+              type="password"
+              id="senha"
+              name="senha"
+              minlength="6"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="confirmaSenha">Confirmar Senha:</label>
+            <input
+              type="password"
+              id="confirmaSenha"
+              name="confirmaSenha"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="dicaSenha">Dica de Senha (mínimo 10 caracteres):</label>
+            <textarea
+              id="dicaSenha"
+              name="dicaSenha"
+              minlength="10"
+              required
+            ></textarea>
+          </div>
+
+          <button type="submit" class="btn-primary">Cadastrar</button>
+          <a href="index.html" class="btn-secondary">Voltar</a>
+        </form>
+
+        <div id="errorDiv" class="error-message" style="display: none"></div>
+        <div
+          id="successDiv"
+          class="success-message"
+          style="display: none"
+        ></div>
+      </div>
+    </div>
+
+    <script>
+      // Buscar endereço ao sair do campo CEP
+      document.getElementById("cep").addEventListener("blur", async () => {
+        const cep = document.getElementById("cep").value.replace(/\D/g, "");
+
+        if (cep.length !== 8) {
+          document.getElementById("endereco").value = "";
+          return;
+        }
+
+        try {
+          const response = await fetch(
+            `https://brasilapi.com.br/api/cep/v1/${cep}`
+          );
+          if (!response.ok) {
+            document.getElementById("endereco").value = "CEP não encontrado";
+            return;
+          }
+          const data = await response.json();
+          const endereco = `${data.street || ""}, ${data.neighborhood || ""}, ${
+            data.city || ""
+          } - ${data.state || ""}`;
+          document.getElementById("endereco").value = endereco;
+        } catch (error) {
+          document.getElementById("endereco").value = "Erro ao buscar CEP";
+        }
+      });
+
+      document
+        .getElementById("cadastroForm")
+        .addEventListener("submit", async (e) => {
+          e.preventDefault();
+
+          const nome = document.getElementById("nome").value;
+          const email = document.getElementById("email").value;
+          const cep = document.getElementById("cep").value;
+          const senha = document.getElementById("senha").value;
+          const confirmaSenha = document.getElementById("confirmaSenha").value;
+          const dicaSenha = document.getElementById("dicaSenha").value;
+          const errorDiv = document.getElementById("errorDiv");
+          const successDiv = document.getElementById("successDiv");
+
+          errorDiv.style.display = "none";
+          successDiv.style.display = "none";
+
+          // Validações frontend
+          if (nome.length < 3) {
+            errorDiv.textContent = "Nome mínimo 3 caracteres";
+            errorDiv.style.display = "block";
+            return;
+          }
+
+          if (cep.length !== 8) {
+            errorDiv.textContent = "CEP deve ter 8 dígitos";
+            errorDiv.style.display = "block";
+            return;
+          }
+
+          if (senha.length < 6) {
+            errorDiv.textContent = "Senha mínimo 6 caracteres";
+            errorDiv.style.display = "block";
+            return;
+          }
+
+          if (senha !== confirmaSenha) {
+            errorDiv.textContent = "Senhas não conferem";
+            errorDiv.style.display = "block";
+            return;
+          }
+
+          if (dicaSenha.length < 10) {
+            errorDiv.textContent = "Dica de senha mínimo 10 caracteres";
+            errorDiv.style.display = "block";
+            return;
+          }
+
+          try {
+            const response = await fetch(
+              "http://localhost:3000/api/usuario/cadastrar",
+              {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ nome, email, senha, dicaSenha, cep }),
+              }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+              errorDiv.textContent = data.erro || "Erro ao cadastrar";
+              errorDiv.style.display = "block";
+              return;
+            }
+
+            successDiv.textContent = `Cadastro realizado com sucesso! Endereço: ${data.usuario.endereco}`;
+            successDiv.style.display = "block";
+
+            setTimeout(() => {
+              window.location.href = "index.html";
+            }, 2000);
+          } catch (error) {
+            errorDiv.textContent = "Erro ao conectar ao servidor";
+            errorDiv.style.display = "block";
+          }
+        });
+    </script>
+  </body>
+</html>
